@@ -1,3 +1,4 @@
+
 package com.resume2role.auth.security;
 
 import com.resume2role.auth.util.JwtUtil;
@@ -9,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.Collections;
 
 @Component
 public class JwtAuthFilter implements Filter {
@@ -31,33 +33,27 @@ public class JwtAuthFilter implements Filter {
 
         String path = req.getRequestURI();
 
-        if(path.startsWith("/api/auth")
-                || path.startsWith("/api/profile")
-        ){
-            chain.doFilter(request,response);
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())
+                || path.startsWith("/api/auth")
+                || path.startsWith("/api/profile")) {
+
+            chain.doFilter(request, response);
             return;
         }
 
-        String authHeader =
-                req.getHeader("Authorization");
+        String authHeader = req.getHeader("Authorization");
 
-        if(authHeader == null ||
-                !authHeader.startsWith("Bearer ")) {
-
-            ((HttpServletResponse)response)
-                    .sendError(401,"Missing JWT");
-
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            ((HttpServletResponse) response)
+                    .sendError(401, "Missing JWT");
             return;
         }
 
-        String token =
-                authHeader.substring(7);
+        String token = authHeader.substring(7);
 
-        if(!jwtUtil.validateToken(token)) {
-
-            ((HttpServletResponse)response)
-                    .sendError(401,"Invalid JWT");
-
+        if (!jwtUtil.validateToken(token)) {
+            ((HttpServletResponse) response)
+                    .sendError(401, "Invalid JWT");
             return;
         }
 
@@ -65,13 +61,13 @@ public class JwtAuthFilter implements Filter {
                 new UsernamePasswordAuthenticationToken(
                         "user",
                         null,
-                        java.util.Collections.emptyList()
+                        Collections.emptyList()
                 );
 
         SecurityContextHolder
                 .getContext()
                 .setAuthentication(auth);
 
-        chain.doFilter(request,response);
+        chain.doFilter(request, response);
     }
 }
